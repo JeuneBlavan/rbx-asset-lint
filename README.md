@@ -63,7 +63,7 @@ Each rule comes from the Roblox documentation for [models][spec] and [textures][
 |---|---|---|
 | RBX001 unreadable-file | error | the file can be read, and is not a Git LFS pointer |
 | RBX101 too-many-triangles | warning | a mesh has at most 20,000 triangles |
-| RBX102 ngon | warning | faces have 3 or 4 sides |
+| [RBX102 ngon](docs/rules/RBX102.md) | warning | faces have 3 or 4 sides |
 | RBX103 multiple-materials | error | an FBX mesh uses one material |
 | RBX104 multiple-uv-sets | error | a mesh has one UV set |
 | RBX105 uv-out-of-range | warning | UVs stay between 0 and 1 |
