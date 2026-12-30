@@ -113,7 +113,7 @@ def _pairs(flat: tuple) -> list:
     return list(zip(flat[::2], flat[1::2]))
 
 
-def _mesh(name: str, geometry: _Node, influences: List[Dict[str, float]]) -> Mesh:
+def _mesh(name: str, geometry: _Node, influences: List[Dict[str, float]], textures: List[bool]) -> Mesh:
     flat = geometry.value("Vertices")
     positions = list(zip(flat[::3], flat[1::3], flat[2::3]))
     faces, face = [], []
@@ -124,9 +124,13 @@ def _mesh(name: str, geometry: _Node, influences: List[Dict[str, float]]) -> Mes
             face = []
     if any(index >= len(positions) for corners in faces for index in corners):
         raise ReadError("mesh %r has a face that points to a missing vertex" % name)
-    used = {slot for layer in geometry.all("LayerElementMaterial") for slot in layer.value("Materials")}
+    layers = geometry.all("LayerElementMaterial")
+    used = {slot for layer in layers for slot in layer.value("Materials")}
     uv_sets = [_pairs(layer.value("UV")) for layer in geometry.all("LayerElementUV")]
-    return Mesh(name, positions, faces, uv_sets, len(used), influences)
+    if not layers and len(textures) == 1 and faces:
+        used.add(0)
+    has_texture = any(textures[slot] for slot in used if 0 <= slot < len(textures))
+    return Mesh(name, positions, faces, uv_sets, len(used), influences, has_texture=has_texture)
 
 
 def read_fbx(data: bytes) -> Scene:
@@ -134,12 +138,18 @@ def read_fbx(data: bytes) -> Scene:
     empty = _Node("", [], [])
     objects = {node.properties[0]: node for node in top.get("Objects", empty).children if node.properties}
     children, parents = defaultdict(list), defaultdict(list)
+    textured_materials = set()
     for link in top.get("Connections", empty).children:
-        if link.properties[0] == "OO":
-            _, child, parent = link.properties[:3]
-            if child in objects and parent in objects:
-                children[parent].append(child)
-                parents[child].append(parent)
+        if link.properties[0] not in ("OO", "OP"):
+            continue
+        kind, child, parent = link.properties[:3]
+        if child not in objects or parent not in objects:
+            continue
+        if kind == "OO":
+            children[parent].append(child)
+            parents[child].append(parent)
+        if objects[child].name in ("Texture", "LayeredTexture") and objects[parent].name == "Material":
+            textured_materials.add(parent)
 
     def is_a(key: int, kind: str, subtype: str) -> bool:
         node = objects[key]
@@ -161,6 +171,8 @@ def read_fbx(data: bytes) -> Scene:
     for key, node in objects.items():
         if not is_a(key, "Model", "Mesh"):
             continue
+        # The geometry refers to material slots in connection order.
+        textures = [c in textured_materials for c in children[key] if objects[c].name == "Material"]
         for geometry in children[key]:
             if is_a(geometry, "Geometry", "Mesh"):
                 weights: Dict[int, Dict[str, float]] = defaultdict(dict)
@@ -172,5 +184,5 @@ def read_fbx(data: bytes) -> Scene:
                         for vertex, weight in zip(objects[cluster].value("Indexes"), objects[cluster].value("Weights")):
                             if weight:
                                 weights[vertex][bone] = weights[vertex].get(bone, 0.0) + weight
-                scene.meshes.append(_mesh(_name(node), objects[geometry], list(weights.values())))
+                scene.meshes.append(_mesh(_name(node), objects[geometry], list(weights.values()), textures))
     return scene

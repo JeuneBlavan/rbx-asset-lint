@@ -75,10 +75,17 @@ def _faces(corners: List[int], mode: int) -> list:
     return []  # points and lines
 
 
+def _has_texture(material: Dict[str, Any]) -> bool:
+    pbr = material.get("pbrMetallicRoughness", {})
+    return ("baseColorTexture" in pbr or "metallicRoughnessTexture" in pbr
+            or "normalTexture" in material or "occlusionTexture" in material or "emissiveTexture" in material)
+
+
 def _mesh(file: _File, name: str, primitives: List[Dict[str, Any]], joints: Optional[List[str]]) -> Mesh:
     # Studio makes one MeshPart per primitive, and a primitive has one material. The faces stay together here,
     # because the cut between two primitives is not a hole in the model.
     mesh = Mesh(name, [], [], [], 1, [])
+    materials = file.entries("materials")
     for primitive in primitives:
         attributes = primitive["attributes"]
         positions = file.accessor(attributes["POSITION"])
@@ -93,6 +100,11 @@ def _mesh(file: _File, name: str, primitives: List[Dict[str, Any]], joints: Opti
         faces = _faces([base + corner for corner in corners], primitive.get("mode", _TRIANGLES))
         mesh.faces += faces
         mesh.parts.append(len(faces))
+        material = primitive.get("material", -1)
+        if 0 <= material < len(materials) and _has_texture(materials[material]):
+            mesh.has_texture = True
+            if "TEXCOORD_0" not in attributes:
+                mesh.textured_part_without_uvs = True
         while "TEXCOORD_%d" % len(mesh.uv_sets) in attributes:
             mesh.uv_sets.append([])
         for k, uvs in enumerate(mesh.uv_sets):
