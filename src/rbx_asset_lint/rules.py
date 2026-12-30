@@ -142,6 +142,13 @@ def _thickness(scene, settings):
             yield mesh.name, "is flat, it must have some thickness"
 
 
+@_rule("RBX108", "missing-uvs", "warning", "A textured mesh needs a UV set.", _UV)
+def _missing_uvs(scene, settings):
+    for mesh in scene.meshes:
+        if mesh.has_texture and (not any(mesh.uv_sets) or mesh.textured_part_without_uvs):
+            yield mesh.name, "uses a texture on faces without UVs"
+
+
 @_rule("RBX201", "too-many-influences", "error", "A vertex cannot follow more than 4 bones.", _SKINNING)
 def _influences(scene, settings):
     for mesh in scene.meshes:

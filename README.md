@@ -65,10 +65,11 @@ Each rule comes from the Roblox documentation for [models][spec] and [textures][
 | RBX101 too-many-triangles | warning | a mesh has at most 20,000 triangles |
 | [RBX102 ngon][rbx102] | warning | faces have 3 or 4 sides |
 | RBX103 multiple-materials | error | an FBX mesh uses one material |
-| RBX104 multiple-uv-sets | error | a mesh has one UV set |
+| RBX104 multiple-uv-sets | error | a mesh has at most one UV set |
 | RBX105 uv-out-of-range | warning | UVs stay between 0 and 1 |
 | RBX106 open-edges | warning | a mesh is watertight |
 | RBX107 zero-thickness | warning | a mesh is not flat |
+| RBX108 missing-uvs | warning | a mesh that uses a texture has a UV set |
 | RBX201 too-many-influences | error | a vertex follows at most 4 bones |
 | RBX202 root-influence | warning | the root bone does not deform vertices |
 | RBX301 multiple-animations | warning | a file holds one animation |

@@ -70,8 +70,22 @@ class SceneTests(ReaderCase):
         for scene in self.each(textures=[("Skin", b.png(256, 128))]):
             self.assertEqual([(i.name, i.width, i.height) for i in scene.images], [("Skin", 256, 128)])
 
+    def test_only_the_mesh_using_the_texture_needs_uvs(self):
+        meshes = [b.cube("Bare", uv_sets=[]), b.cube("Painted", textured=[0], uv_sets=[]),
+                  b.cube("Mapped", textured=[0])]
+        for name, write in self.WRITERS:
+            with self.subTest(name):
+                scene = self.load(name, write(meshes=meshes, textures=[("Paint", b.png())]))
+                self.assertEqual([(f.subject, f.rule) for f in check(scene, Settings())], [("Painted", "RBX108")])
+
 
 class FbxTests(ReaderCase):
+    def test_ignores_a_texture_on_an_unused_material_slot(self):
+        meshes = [b.cube("Bare", uv_sets=[], textured=[1]),
+                  b.cube("Painted", uv_sets=[], textured=[1], face_materials=[1] * 6)]
+        scene = self.load("a.fbx", b.fbx(meshes=meshes))
+        self.assertEqual([(f.subject, f.rule) for f in check(scene, Settings())], [("Painted", "RBX108")])
+
     def test_reads_64_bit_headers_and_compressed_arrays(self):
         scene = self.load("a.fbx", b.fbx(meshes=[b.cube()], version=7500, compress=True))
         self.assertEqual(scene.meshes[0].triangles, 12)
@@ -98,6 +112,12 @@ class FbxTests(ReaderCase):
 
 
 class GlbTests(ReaderCase):
+    def test_uvs_must_belong_to_the_textured_primitive(self):
+        for slot, expected in [(0, []), (1, ["RBX108"])]:
+            cube = b.cube(face_materials=[0, 0, 0, 1, 1, 1], textured=[slot], without_uvs=[1])
+            scene = self.load("a.glb", b.glb(meshes=[cube], textures=[("Paint", b.png())]))
+            self.assertEqual([f.rule for f in check(scene, Settings())], expected)
+
     def test_each_primitive_counts_as_its_own_mesh_part(self):
         scene = self.load("a.glb", b.glb(meshes=[b.cube(face_materials=[0, 0, 0, 0, 1, 1])]))
         self.assertEqual([(m.name, m.triangles, m.materials) for m in scene.meshes], [("Cube", 8, 1)])

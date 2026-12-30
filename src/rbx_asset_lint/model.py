@@ -19,6 +19,8 @@ class Mesh:
     materials: int  # materials used by the faces of one MeshPart
     influences: List[Dict[str, float]]  # one {bone: weight} per skinned vertex
     parts: List[int] = field(default_factory=list)  # triangles of each MeshPart, if Studio makes several
+    has_texture: bool = False
+    textured_part_without_uvs: bool = False  # another MeshPart can supply UVs to the same mesh
 
     @property
     def triangles(self) -> int:

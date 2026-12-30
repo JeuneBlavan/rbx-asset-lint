@@ -57,6 +57,11 @@ class RuleTests(unittest.TestCase):
         flat = mesh(positions=[(0, 0, 0), (1, 0, 0), (1, 1, 0), (0, 1, 0)], faces=[(0, 1, 2, 3)])
         self.assertEqual(found(Scene(meshes=[flat])), [("RBX107", "warning")])
 
+    def test_only_textured_meshes_need_uvs(self):
+        self.assertEqual(found(Scene(meshes=[mesh(has_texture=True, uv_sets=[])])), [("RBX108", "warning")])
+        self.assertEqual(found(Scene(meshes=[mesh(has_texture=True)])), [])
+        self.assertEqual(found(Scene(meshes=[mesh(uv_sets=[])])), [])
+
     def test_flags_more_than_four_influences_and_ignores_zero_weights(self):
         four = {"B%d" % k: 0.25 for k in range(4)}
         bones = {"Root": None, **{"B%d" % k: "Root" for k in range(5)}}

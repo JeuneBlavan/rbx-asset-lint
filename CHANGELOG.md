@@ -2,6 +2,10 @@
 
 This project follows [Semantic Versioning](https://semver.org/).
 
+## Unreleased
+
+- RBX108 warns when an FBX mesh or GLB primitive uses a texture but has no UVs.
+
 ## 0.4.0
 
 - RBX403 (normal map with fewer than 3 channels) is a new warning: a normal map is an RGB image, so a single
