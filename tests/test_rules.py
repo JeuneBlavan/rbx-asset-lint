@@ -97,6 +97,23 @@ class RuleTests(unittest.TestCase):
         self.assertEqual(found(Scene(images=[Image("rock_color", 64, 64, 1, 8)])), [])
         self.assertEqual(found(Scene(images=[Image("abnormal", 64, 64, 1, 8)])), [])
 
+    def test_cage_names_must_match_a_mesh_in_the_same_scene(self):
+        for suffix in ("_InnerCage", "_OuterCage"):
+            with self.subTest(suffix):
+                cage = mesh("Blue_Shirt" + suffix)
+                self.assertEqual(found(Scene(meshes=[cage, mesh("Blue_Shirt")])), [])
+                scene = Scene(meshes=[mesh("Shirt"), cage])
+                self.assertEqual(found(scene), [("RBX501", "error")])
+                finding = check(scene, Settings())[0]
+                self.assertEqual(finding.subject, cage.name)
+                self.assertIn("Blue_Shirt", finding.message)
+
+    def test_cage_pair_does_not_replace_a_primary_mesh(self):
+        cages = [mesh("Coat_InnerCage"), mesh("Coat_OuterCage")]
+        self.assertEqual(found(Scene(meshes=cages)), [("RBX501", "error")] * 2)
+        self.assertEqual(found(Scene(meshes=[mesh("Coat"), *cages])), [])
+        self.assertEqual(found(Scene(meshes=[mesh("Coat_OuterCage_backup"), mesh("BirdCage")])), [])
+
     def test_settings_can_silence_or_promote_a_rule(self):
         scene = Scene(meshes=[mesh(materials=2)])
         self.assertEqual(found(scene, severities={"RBX103": "off"}), [])

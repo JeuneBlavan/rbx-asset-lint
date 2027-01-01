@@ -13,6 +13,7 @@ _DOCS = "https://create.roblox.com/docs/art/modeling/"
 _GEOMETRY = _DOCS + "specifications#geometry"
 _SKINNING = _DOCS + "specifications#rigging-and-skinning"
 _ANIMATION = _DOCS + "specifications#animations"
+_CAGES = _DOCS + "specifications#inner-and-outer-cages"
 _TEXTURES = _DOCS + "texture-specifications"
 _UV = _DOCS + "texture-specifications#uv-mapping"
 
@@ -188,6 +189,17 @@ def _normal_channels(scene, settings):
         if image.channels < 3 and _NORMAL_MAP.search(image.name):
             yield image.name, "has %d channel%s, an RGB normal map is expected" % (
                 image.channels, "" if image.channels == 1 else "s")
+
+
+@_rule("RBX501", "unmatched-cage", "error", "A cage must be named after its mesh in the same file.", _CAGES)
+def _cage_names(scene, settings):
+    suffixes = ("_InnerCage", "_OuterCage")
+    primary = {mesh.name for mesh in scene.meshes if not mesh.name.endswith(suffixes)}
+    for mesh in scene.meshes:
+        if mesh.name.endswith(suffixes):
+            name = mesh.name.rsplit("_", 1)[0]
+            if not name or name not in primary:
+                yield mesh.name, "no matching primary mesh named %r in this file" % name
 
 
 def severity_of(rule: Rule, settings: Settings) -> str:

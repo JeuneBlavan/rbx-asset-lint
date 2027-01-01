@@ -75,6 +75,7 @@ Each rule comes from the Roblox documentation for [models][spec] and [textures][
 | RBX401 texture-too-large | warning | a texture is at most 4096 x 4096 pixels |
 | RBX402 pbr-map-channels | warning | `*_roughness` and `*_metalness` images are grayscale |
 | RBX403 normal-map-channels | warning | `*_normal` images are RGB, not grayscale |
+| [RBX501 unmatched-cage][cages] | error | a mesh named `X_InnerCage` or `X_OuterCage` has a matching mesh `X` in the same file |
 
 RBX101 and RBX301 are warnings because the Studio Importer accepts these files. It keeps the full mesh, and reduces it
 to 20,000 triangles when rendering. In a GLB, each primitive becomes [its own MeshPart][importer], so RBX101 counts the
@@ -86,6 +87,7 @@ does not use it.
 
 [rbx102]: https://github.com/JeuneBlavan/rbx-asset-lint/blob/main/docs/rules/RBX102.md
 [spec]: https://create.roblox.com/docs/art/modeling/specifications
+[cages]: https://create.roblox.com/docs/art/modeling/specifications#inner-and-outer-cages
 [importer]: https://create.roblox.com/docs/studio/importer
 [tex]: https://create.roblox.com/docs/art/modeling/texture-specifications
 [4k]: https://devforum.roblox.com/t/4k-texture-rendering/4316229

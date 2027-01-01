@@ -2,6 +2,11 @@
 
 This project follows [Semantic Versioning](https://semver.org/).
 
+## Unreleased
+
+- RBX501 reports an error if an `_InnerCage` or `_OuterCage` has no matching primary mesh in the file.
+  For example, `Shirt_OuterCage` needs a mesh named `Shirt`. The rule does not require both cages.
+
 ## 0.4.0
 
 - RBX403 (normal map with fewer than 3 channels) is a new warning: a normal map is an RGB image, so a single
